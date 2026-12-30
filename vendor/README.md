@@ -1,0 +1,1 @@
+`dbc-sdk.js` is a browser bundle of `@meteora-ag/dynamic-bonding-curve-sdk` v3.0.1 (MIT, Copyright (c) 2026 Meteora), built with esbuild and including its dependencies (@solana/kit and others). See `METEORA-SDK-LICENSE.txt`.

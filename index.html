@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DBC Launch Designer: plain-language goals to Meteora DBC configs</title>
+<meta name="description" content="Describe your token launch in plain language and get a Meteora Dynamic Bonding Curve design: 16-segment curve, fee scheduler anti-sniper, early-buy simulation and an SDK-ready config export. Independent community tool built for #Shipmas.">
+<meta property="og:title" content="DBC Launch Designer">
+<meta property="og:description" content="Turn a plain-language launch goal into a Meteora DBC curve, preview how the first buys move it, and export an SDK config.">
+<meta property="og:image" content="https://mumuap.github.io/dbc-launch-designer/screenshot.png">
+<meta name="theme-color" content="#0b0f14">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="./"><span class="logo" aria-hidden="true"></span><span>DBC Launch Designer</span></a>
+    <nav class="nav">
+      <a href="#design">Design</a>
+      <a href="#charts">Charts</a>
+      <a href="#simulate">Simulate</a>
+      <a href="#export">Export</a>
+      <a href="#devnet" id="nav-devnet" hidden>Devnet</a>
+      <a href="https://github.com/mumuAP/dbc-launch-designer" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero wrap">
+  <p class="eyebrow">Shipmas Day 5 · Ship it · independent community tool</p>
+  <h1>Describe your launch in plain words.<br><span class="grad">Get a Dynamic Bonding Curve.</span></h1>
+  <p class="lede">On Day 2 I picked Meteora's custom bonding curves: up to 16 DBC segments that can soften early price spikes. On Day 3 I picked the Fee Scheduler that makes sniping expensive. This page ships that idea: type a goal, and it designs a DBC curve, explains every parameter, previews how the first buys move the price, and exports a config for the official SDK.</p>
+</section>
+
+<section class="wrap" id="design">
+  <div class="card goal-card">
+    <label for="goal" class="label">Your launch goal <span class="muted">(English or 中文)</span></label>
+    <div class="goal-row">
+      <textarea id="goal" rows="2" spellcheck="false">fair launch for my community, raise ~80 SOL, stop snipers, migrate to DAMM v2</textarea>
+      <button id="design-btn" class="btn primary">Design curve</button>
+    </div>
+    <div class="chips" id="chips" aria-label="Example goals"></div>
+    <p class="fine" id="parse-notes"></p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-h"><h2>Design reasoning</h2><span class="pill" id="engine-status">loading SDK…</span></div>
+      <ul class="reasons" id="reasons"></ul>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Tune the parameters</h2><button class="btn small" id="reset-btn" type="button">Reset to goal</button></div>
+      <div class="controls" id="controls"></div>
+    </div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+</section>
+
+<section class="wrap" id="charts">
+  <div class="sec-h"><h2>Preview the curve</h2><p class="muted">Computed from the 16 curve points returned by the official SDK.</p></div>
+  <div class="grid-2">
+    <figure class="card chart-card">
+      <figcaption><strong>Bonding curve: price vs tokens sold</strong><span>Price in <span class="q"></span> per token as supply is bought along the curve (log scale).</span></figcaption>
+      <canvas id="chart-curve" height="300" aria-label="Bonding curve chart"></canvas>
+    </figure>
+    <figure class="card chart-card">
+      <figcaption><strong>Market cap progress to migration</strong><span>Market cap against <span class="q"></span> raised. Migration happens at the threshold.</span></figcaption>
+      <canvas id="chart-mcap" height="300" aria-label="Market cap progress chart"></canvas>
+    </figure>
+  </div>
+  <figure class="card chart-card">
+    <figcaption><strong>Fee Scheduler decay</strong><span>Base trading fee from the cliff fee down to the floor, the anti-sniper mechanism from Day 3.</span></figcaption>
+    <canvas id="chart-fee" height="260" aria-label="Fee decay chart"></canvas>
+  </figure>
+  <div class="card">
+    <h3>Liquidity weights per segment</h3>
+    <div class="weights" id="weights"></div>
+    <p class="fine" id="weights-note"></p>
+  </div>
+</section>
+
+<section class="wrap" id="simulate">
+  <div class="sec-h"><h2>Early-buy simulation</h2><p class="muted">Same buy size, different timing: a sniper in the launch moment vs buyers after the fee decays.</p></div>
+  <div class="card">
+    <div class="sim-controls">
+      <label>Sniper buy <span class="q"></span> <input type="number" id="sim-sniper" min="0.01" step="0.1" value="5"></label>
+      <label>Each later buyer <span class="q"></span> <input type="number" id="sim-later" min="0.01" step="0.1" value="5"></label>
+      <label>Later buyers <input type="number" id="sim-count" min="1" max="12" step="1" value="3"></label>
+      <label>Later buys start at <input type="number" id="sim-time" min="0" step="10" value="120"> <span id="sim-unit">s</span></label>
+    </div>
+    <canvas id="chart-sim" height="300" aria-label="Early buy simulation chart"></canvas>
+    <div class="table-wrap"><table id="sim-table"></table></div>
+    <p class="fine" id="sim-note"></p>
+  </div>
+</section>
+
+<section class="wrap" id="export">
+  <div class="sec-h"><h2>Export the config</h2><p class="muted">Field names and values come straight from <code>buildCurveWithLiquidityWeights</code> in <code>@meteora-ag/dynamic-bonding-curve-sdk</code>.</p></div>
+  <div class="card">
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="ts" role="tab">TypeScript (SDK builder)</button>
+      <button class="tab" data-tab="json" role="tab">ConfigParameters JSON</button>
+    </div>
+    <div class="export-actions">
+      <button class="btn small" id="copy-btn">Copy</button>
+      <button class="btn small" id="download-btn">Download</button>
+      <span class="pill" id="valid-status"></span>
+    </div>
+    <pre id="export-code" class="code" tabindex="0"></pre>
+    <details class="fine-details"><summary>What is simplified</summary>
+      <ul class="fine-list">
+        <li>Curves are built with <code>buildCurveWithLiquidityWeights</code> (exactly 16 segments). Other SDK builders (market cap, two segments, mid price, custom sqrt prices) are not exposed.</li>
+        <li>Token: SPL Token, 6 decimals, immutable authority, no locked vesting, no Token-2022 transfer fee or transfer hook.</li>
+        <li>Migration is always DAMM v2 (DAMM v1 is deprecated for new configs) with the fixed 1% migration fee option.</li>
+        <li>Charts use the SDK's curve points. The multi-buy simulation walks the same constant-product segments in floating point; single buys match the SDK quote to many decimals.</li>
+        <li>The optional dynamic (volatility) fee is off by default and is not simulated. Fees shown are base fees.</li>
+        <li>The goal parser is keyword and rule based and runs in your browser. It is not an AI model.</li>
+        <li>Nothing is sent on-chain from this page. Always review a config before creating it.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+<section class="wrap" id="devnet" hidden>
+  <div class="sec-h"><h2>Live devnet example</h2><p class="muted">A real DBC config and pool created on Solana devnet from a preset generated by this page.</p></div>
+  <div class="card" id="devnet-body"></div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><strong>Built for #Shipmas by <a href="https://x.com/mumu1419456" target="_blank" rel="noopener">@mumu1419456</a>.</strong> Independent community tool, not affiliated with or endorsed by Meteora. Curve math and configs use the open-source <a href="https://github.com/MeteoraAg/dynamic-bonding-curve-sdk" target="_blank" rel="noopener">Meteora Dynamic Bonding Curve SDK</a> (MIT).</p>
+    <p class="fine">No wallet connection, no keys, no backend. Everything runs in your browser.</p>
+  </div>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

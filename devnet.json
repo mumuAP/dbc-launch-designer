@@ -1,0 +1,23 @@
+{
+  "preset": "fair launch for my community, raise ~80 SOL, stop snipers, migrate to DAMM v2",
+  "program": "dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN",
+  "config": "AAkr27FinZEzJaKXo4LNonrcEdZyRqUgFCLwDxADGxXQ",
+  "configTx": "4v8jxDCWjS3j2DtYhbE5ZN5FrpWFmfkwCDEHNAR4fAzNUVi7wFgDUTzgEHCfqaJVeiTDv882T8VjZnAtPY32TXfD",
+  "pool": "H3V9XbSq3atg7EqaMmwUV2NdEn9xsFK9xrt182e7z8j1",
+  "baseMint": "EYxK8R339AQ4mmxZTJpvU2yzPkSTS6eV62XSnu7chNEi",
+  "poolTx": "26vGPJYrbGmDe8vYRvZ8BSGGfRP2aQusReAAFoi6VtA2DVhTzV2x9dGoZPtYfAcTj8gPuACqxpYF8G259ojkGCp9",
+  "swapTx": "4bs89xuNUAg13BqiYGzUC8VuwrNfVqjstYcxXucH126BXffJzawftLP9ipASgzEgZXnjP994vQJHXVj15mtB4kqb",
+  "swapNote": "0.005 devnet SOL buy, 71 s after launch, fee about 7.07% on the exponential schedule; received about 104,736.69 tokens",
+  "createdAt": "2026-12-30 13:03 (UTC+9)",
+  "summary": "Created with @meteora-ag/dynamic-bonding-curve-sdk 3.0.1 from a throwaway devnet keypair funded with devnet SOL only. The on-chain config account was read back and matches this page's exported ConfigParameters for the same goal exactly (start price, 16 curve points, migration threshold of 80.005 SOL and fee scheduler).",
+  "params": {
+    "quoteMint": "SOL",
+    "totalTokenSupply": 1000000000,
+    "initialMarketCap": 44.36,
+    "migrationMarketCap": 621,
+    "curve": "buildCurveWithLiquidityWeights, soft start (weights 1.22^-i)",
+    "feeScheduler": "exponential, cliff 50%, floor 1%, 10 periods over 120 s",
+    "migration": "DAMM v2",
+    "migratedLP": "100% permanently locked (partner)"
+  }
+}
